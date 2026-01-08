@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Zuh</title>
+<style>
+body{
+  margin:0;
+  font-family:Georgia, serif;
+  background:radial-gradient(circle at top,#1b1b2f,#0f0f1a);
+  color:#f5e6c8;
+  overflow-x:hidden;
+}
+
+/* ENTRY */
+#entry-overlay{
+  position:fixed; inset:0;
+  background:#0f0f1a;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+  cursor:pointer;
+  transition: opacity 0.5s ease;
+}
+#entry-overlay h2{
+  border:1px solid #f5d58d;
+  padding:15px 30px;
+  border-radius:30px;
+  color:#f5d58d;
+  letter-spacing:2px;
+  background: rgba(0,0,0,0.5);
+}
+
+/* HEADER */
+header{
+  text-align:center;
+  padding:80px 20px 60px;
+  position:relative;
+}
+header h1{
+  font-size:2.8rem;
+  color:#f5d58d;
+  text-shadow: 0 0 10px rgba(245, 213, 141, 0.3);
+}
+header .subtitle{
+  font-size:1.2rem;
+  color:#f5d58d;
+  font-style:italic;
+  margin-top:10px;
+  opacity: 0.8;
+}
+
+/* CARD GRID */
+.characters{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap:40px;
+  max-width:1100px;
+  margin:60px auto;
+  padding:0 20px;
+}
+
+/* FLIP CARD */
+.flip-card{
+  width:260px;
+  height:420px;
+  perspective:1000px;
+  cursor:pointer;
+  margin: auto;
+}
+.flip-card-inner{
+  position:relative;
+  width:100%;
+  height:100%;
+  transition:transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style:preserve-3d;
+  border-radius:16px;
+}
+.flip-card.flipped .flip-card-inner{
+  transform:rotateY(180deg);
+}
+.flip-card-front, .flip-card-back{
+  position:absolute;
+  width:100%;
+  height:100%;
+  border-radius:16px;
+  backface-visibility:hidden;
+  overflow:hidden;
+}
+.flip-card-front{
+  background:#0f0f1a;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.3rem;
+  font-weight:bold;
+  color:#f5d58d;
+  border:2px solid gold;
+  box-shadow:0 0 20px rgba(255,215,0,0.4) inset,0 0 15px rgba(255,215,0,0.6);
+  text-shadow:0 0 6px rgba(255,215,0,0.6);
+}
+
+.flip-card-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+.flip-card-back img{
+  width:100%;
+  height:100%;
+  object-fit: cover;
+  display:block;
+  filter:brightness(0.9);
+  transition: box-shadow 0.1s;
+}
+
+/* Specific framing for your uploaded links */
+.img-lelouch { object-position: center; }
+.img-pucca { object-position: center; }
+.img-oscar { object-position: center; }
+.img-blossom { object-position: center; }
+
+.quote-overlay{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  padding:15px 10px;
+  background:linear-gradient(transparent, rgba(0,0,0,0.9));
+  color:#f5d58d;
+  text-align:center;
+  font-style:italic;
+  font-size:0.95rem;
+  box-sizing:border-box;
+  line-height: 1.3;
+}
+
+/* SECRET MESSAGE */
+#secret-message{
+  opacity:0;
+  text-align:center;
+  margin:120px auto;
+  transition:2.5s ease-in-out;
+  padding-bottom: 100px;
+  pointer-events: none;
+}
+#secret-message.visible{opacity:1; pointer-events: auto;}
+#secret-message h2{
+  font-size:2.4rem;
+  color:#f5d58d; 
+  text-shadow: 0 0 15px rgba(245, 213, 141, 0.5);
+}
+
+/* SPECIAL EFFECTS */
+.energy-burst, .heart-particle, .golden-rose {
+  position:fixed;
+  pointer-events:none;
+  z-index: 50;
+}
+.energy-burst{color:pink; font-size:28px;}
+.heart-particle{color:red; font-size:24px;}
+.golden-rose{color:gold; font-size:22px;}
+
+#geass-flash{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(circle,rgba(255,0,0,0.5),transparent 75%);
+  opacity:0;
+  pointer-events:none;
+  z-index:2000;
+  transition:.4s;
+  mix-blend-mode: overlay;
+}
+#geass-flash.active{opacity:1;}
+
+.final-particle{
+  position:fixed;
+  font-size:22px;
+  animation:rise 4s linear forwards;
+  z-index: 100;
+}
+@keyframes rise{
+  from{transform:translateY(100vh)}
+  to{transform:translateY(-10vh);opacity:0}
+}
+</style>
+</head>
+<body>
+
+<div id="geass-flash"></div>
+<div id="entry-overlay" onclick="startExperience()"><h2>For Zuh (Click to Enter)</h2></div>
+
+<header>
+  <h1>For Zuh, My Lady of Versailles</h1>
+  <h2 class="subtitle">A secret garden just for you, Nhi 🌹</h2>
+</header>
+
+<section class="characters">
+  <div class="flip-card" onclick="playChar(this,'lelouch')">
+    <div class="flip-card-inner">
+      <div class="flip-card-front">Click me 🔴</div>
+      <div class="flip-card-back">
+        <img class="img-lelouch" src="https://files.catbox.moe/lxyqmg.jpg">
+        <div class="quote-overlay">"I, Lelouch vi Britannia, command you..."</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flip-card" onclick="playChar(this,'pucca')">
+    <div class="flip-card-inner">
+      <div class="flip-card-front">Click me ❤️</div>
+      <div class="flip-card-back">
+        <img class="img-pucca" src="https://files.catbox.moe/uz0945.png">
+        <div class="quote-overlay">"Action speaks louder than words."</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flip-card" onclick="playChar(this,'oscar')">
+    <div class="flip-card-inner">
+      <div class="flip-card-front">Click me 🌹</div>
+      <div class="flip-card-back">
+        <img class="img-oscar" src="https://files.catbox.moe/nt4yx6.webp">
+        <div class="quote-overlay">"A rose is a rose, no matter its color."</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flip-card" onclick="playChar(this,'blossom')">
+    <div class="flip-card-inner">
+      <div class="flip-card-front">Click me 🌸</div>
+      <div class="flip-card-back">
+        <img class="img-blossom" src="https://files.catbox.moe/9ban6q.png">
+        <div class="quote-overlay">"Everything is going to be just fine!"</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="secret-message"><h2>Anh thương em thật nhiều 💖</h2></div>
+
+<audio id="lelouch" src="https://files.catbox.moe/od1460.mp3"></audio>
+<audio id="pucca" src="https://files.catbox.moe/ezx3qx.mp3"></audio>
+<audio id="oscar" src="https://files.catbox.moe/353chj.mp3"></audio>
+<audio id="blossom" src="https://files.catbox.moe/09o2w7.mp3"></audio>
+
+<script>
+let clicked = new Set();
+let currentAudio = null;
+let audioEnabled = false;
+
+function startExperience() {
+  document.getElementById('entry-overlay').style.opacity = '0';
+  setTimeout(() => {
+    document.getElementById('entry-overlay').style.display = 'none';
+    audioEnabled = true;
+  }, 500);
+}
+
+function playChar(card, name){
+  if(!audioEnabled) return;
+  if(card.classList.contains('flipped')) return;
+  card.classList.add('flipped');
+
+  if(currentAudio){ 
+    currentAudio.pause(); 
+    currentAudio.currentTime = 0; 
+  }
+  
+  const music = document.getElementById(name);
+  if(!music) return;
+  
+  music.volume = 0;
+  music.play().catch(e => console.log("Audio play failed", e));
+  currentAudio = music;
+  clicked.add(name);
+  fadeIn(music);
+  
+  const cardImg = card.querySelector('.flip-card-back img');
+  syncGlow(cardImg, music, name);
+
+  if(name==='blossom') energyBurst(card);
+  if(name==='pucca') loveHearts(card);
+  if(name==='oscar') battleRoses();
+  if(name==='lelouch') geass();
+  
+  if(clicked.size === 4) reveal();
+
+  setTimeout(() => { 
+    card.classList.remove('flipped'); 
+    cardImg.style.boxShadow = "none";
+  }, 3500);
+}
+
+function fadeIn(a){
+  let v = 0;
+  let i = setInterval(()=>{ 
+    v += 0.05; 
+    a.volume = Math.min(v, 0.8); 
+    if(v >= 0.8) clearInterval(i); 
+  }, 100);
+}
+
+function syncGlow(img, a, name){
+  const colors = { blossom: '#FFC0CB', pucca: '#FF0000', oscar: '#FFD700', lelouch: '#DC143C' };
+  const targetColor = colors[name] || 'gold';
+
+  function glow(){
+    if(a.paused || img.style.boxShadow === "none") { 
+      img.style.boxShadow = "none"; 
+      return; 
+    }
+    
+    let glowSize = 35; 
+    if(name === 'lelouch'){
+      glowSize = 25 + (35 * Math.abs(Math.sin(Date.now() / 300)));
+    }
+    
+    img.style.boxShadow = `0 0 ${glowSize}px ${targetColor}`;
+    requestAnimationFrame(glow);
+  }
+  glow();
+}
+
+function animateEffect(el, speed, direction){
+  el.style.opacity = 1;
+  let topPos = parseFloat(el.style.top);
+  let leftPos = parseFloat(el.style.left);
+  let dist = 0;
+  function move(){
+    dist += speed;
+    let newY = (direction === 'down' ? topPos + dist : topPos - dist);
+    let sway = Math.sin(dist/15)*30; 
+    
+    el.style.top = newY + 'px';
+    el.style.left = leftPos + sway + 'px';
+    
+    let currentOp = parseFloat(el.style.opacity);
+    el.style.opacity = currentOp - 0.008;
+    
+    if(currentOp <= 0){ el.remove(); return; }
+    requestAnimationFrame(move);
+  }
+  move();
+}
+
+function energyBurst(card){
+  for(let i=0; i<15; i++){
+    setTimeout(()=>{
+      let e = document.createElement('div');
+      e.className = 'energy-burst'; e.innerText = '✨';
+      e.style.left = (card.offsetLeft + card.offsetWidth/2) + 'px';
+      e.style.top = (card.offsetTop + card.offsetHeight/2) + 'px';
+      document.body.appendChild(e);
+      animateEffect(e, 1.5, 'up');
+    }, i*100);
+  }
+}
+
+function loveHearts(card){
+  for(let i=0; i<12; i++){
+    setTimeout(()=>{
+      let h = document.createElement('div');
+      h.className = 'heart-particle'; h.innerText = '❤️';
+      h.style.left = (card.offsetLeft + Math.random()*card.offsetWidth) + 'px';
+      h.style.top = (card.offsetTop + card.offsetHeight) + 'px';
+      document.body.appendChild(h);
+      animateEffect(h, 2, 'up');
+    }, i*100);
+  }
+}
+
+function battleRoses(){
+  for(let i=0; i<40; i++){
+    setTimeout(()=>{
+      let el = document.createElement('div'); 
+      el.className = 'golden-rose'; 
+      el.innerText = Math.random() > 0.5 ? '🌹' : '✨'; 
+      
+      el.style.left = Math.random()*100 + 'vw';
+      el.style.top = '-60px';
+      document.body.appendChild(el);
+      animateEffect(el, 2.5, 'down');
+    }, i*100);
+  }
+}
+
+function geass(){
+  const g = document.getElementById('geass-flash');
+  g.classList.add('active');
+  setTimeout(() => g.classList.remove('active'), 500);
+}
+
+function reveal(){
+  const s = document.getElementById('secret-message');
+  s.classList.add('visible');
+  ['🔴','❤️','🌹','🌸'].forEach((e, i)=>{
+    setInterval(()=>{
+      let p = document.createElement('div');
+      p.className = 'final-particle'; p.innerText = e;
+      p.style.left = Math.random()*100 + 'vw';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 4000);
+    }, 800);
+  });
+}
+</script>
+</body>
+</html>
